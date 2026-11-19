@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<tryton>
+    <data>
+        <record model="ir.ui.view" id="template_view_form">
+            <field name="model">product.template</field>
+            <field name="inherit" ref="product.template_view_form"/>
+            <field name="name">template_form</field>
+        </record>
+        <record model="ir.rule.group" id="rule_group_template">
+            <field name="name">product.template Company Rule</field>
+            <field name="model">product.template</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_template">
+            <field name="domain" eval="[('current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_template"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_product">
+            <field name="name">product.product Company Rule</field>
+            <field name="model">product.product</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product">
+            <field name="domain" eval="[('template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_identifier">
+            <field name="name">product.identifier Company Rule</field>
+            <field name="model">product.identifier</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_identifier">
+            <field name="domain" eval="[('product.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_identifier"/>
+        </record>
+    </data>
+</tryton>

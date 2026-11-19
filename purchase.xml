@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="purchase">
+        <record model="ir.rule.group" id="rule_group_supplier">
+            <field name="name">purchase.product_supplier Company Rule</field>
+            <field name="model">purchase.product_supplier</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_supplier">
+            <field name="domain" eval="[('template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_supplier"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_supplier_price">
+            <field name="name">purchase.product_supplier.price Company Rule</field>
+            <field name="model">purchase.product_supplier.price</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_supplier_price">
+            <field name="domain" eval="[('product_supplier.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_supplier_price"/>
+        </record>
+    </data>
+</tryton>

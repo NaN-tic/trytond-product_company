@@ -1,0 +1,34 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:product.template,companies:"
+msgid "Companies"
+msgstr "Empreses"
+
+msgctxt "field:product.product,companies:"
+msgid "Companies"
+msgstr "Empreses"
+
+msgctxt "field:product.template,current_company:"
+msgid "Current Company"
+msgstr "Empresa actual"
+
+msgctxt "field:product.product,current_company:"
+msgid "Current Company"
+msgstr "Empresa actual"
+
+msgctxt "field:product.configuration,default_companies:"
+msgid "Default Companies"
+msgstr "Empreses per defecte"
+
+msgctxt "view:product.template:"
+msgid "Companies"
+msgstr "Empreses"
+
+msgctxt "model:ir.message,text:can_not_remove_companies"
+msgid "Can not remove companies related on products."
+msgstr "No pots eliminar les empreses associades als productes."
+
+msgctxt "model:ir.message,text:msg_can_not_remove_model_companies"
+msgid "Can not remove companies which are associated with \"%(model)s\"."
+msgstr "No pots eliminar les empreses que estan associades amb \"%(model)s\"."

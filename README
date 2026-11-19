@@ -1,0 +1,11 @@
+Product Company
+===============
+
+Restrict product templates, variants and identifiers to their associated
+companies. Templates without companies are shared by all companies, as in
+party_company. New templates use the configured default companies plus the
+current company. Only administrators may remove associations, and companies
+with sales, purchases, invoice lines or stock moves cannot be removed.
+
+Optional rules cover customer products, supplier products and prices, and
+carriers and carrier selections. Company associations belong to the template.

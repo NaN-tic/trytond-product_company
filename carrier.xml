@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="carrier">
+        <record model="ir.rule.group" id="rule_group_carrier">
+            <field name="name">carrier Company Rule</field>
+            <field name="model">carrier</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_carrier">
+            <field name="domain" eval="[('carrier_product.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_carrier"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_carrier_selection">
+            <field name="name">carrier.selection Company Rule</field>
+            <field name="model">carrier.selection</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_carrier_selection">
+            <field name="domain" eval="[('carrier.carrier_product.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_carrier_selection"/>
+        </record>
+    </data>
+</tryton>
