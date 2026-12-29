@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<data>
+    <xpath expr="/tree/field[@name='week_start']" position="before">
+        <field name="company"/>
+    </xpath>
+</data>

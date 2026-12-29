@@ -1,27 +1,18 @@
-import unittest
 from decimal import Decimal
 
 from proteus import Model
 from trytond.model.exceptions import AccessError
 from trytond.modules.company.tests.tools import create_company
-from trytond.tests.test_tryton import drop_db
+from trytond.modules.product_company.tests.tools import (
+    PARTY_MODULES, ScenarioTestCase)
 from trytond.tests.tools import activate_modules, set_user
 
 
-class TestProductCompanies(unittest.TestCase):
-
-    def setUp(self):
-        drop_db()
-        super().setUp()
-
-    def tearDown(self):
-        drop_db()
-        super().tearDown()
+class TestProductCompanies(ScenarioTestCase):
+    modules = PARTY_MODULES
 
     def test(self):
-        config = activate_modules([
-            'product_company', 'party_company', 'purchase',
-            'sale_product_customer', 'carrier'])
+        config = activate_modules(self.modules, create_company, create_company)
         Company = Model.get('company.company')
         User = Model.get('res.user')
         Template = Model.get('product.template')
@@ -33,10 +24,7 @@ class TestProductCompanies(unittest.TestCase):
         Supplier = Model.get('purchase.product_supplier')
         Carrier = Model.get('carrier')
         Selection = Model.get('carrier.selection')
-        create_company()
-        first, = Company.find([])
-        create_company()
-        second, = Company.find([('id', '!=', first.id)])
+        first, second = Company.find([], order=[('id', 'ASC')])
         admin = User(config.user)
         admin.companies.append(Company(second.id))
         admin.company = first

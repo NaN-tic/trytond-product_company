@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="contract">
+        <record model="ir.rule.group" id="rule_group_contract_service">
+            <field name="name">Contract Service Company Rule</field>
+            <field name="model">contract.service</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_contract_service">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_contract_service"/>
+        </record>
+    </data>
+</tryton>

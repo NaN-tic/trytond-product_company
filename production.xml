@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="production">
+        <record model="ir.ui.view" id="bom_view_form">
+            <field name="model">production.bom</field>
+            <field name="inherit" ref="production.bom_view_form"/>
+            <field name="name">bom_form</field>
+        </record>
+        <record model="ir.message" id="msg_bom_company_unique">
+            <field name="text">The company must be unique per bill of materials.</field>
+        </record>
+        <record model="ir.rule.group" id="rule_group_bom">
+            <field name="name">BOM Company Rule</field>
+            <field name="model">production.bom</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_bom">
+            <field name="domain" eval="['OR',
+                ('companies', '=', None),
+                ('companies', '=', Eval('active_company', -1)),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_bom"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_product_bom">
+            <field name="name">Product BOM Company Rule</field>
+            <field name="model">product.product-production.bom</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_bom">
+            <field name="domain" eval="[
+                ('product_current_company', '=', True),
+                ['OR',
+                    ('bom.companies', '=', None),
+                    ('bom.companies', '=', Eval('active_company', -1)),
+                    ],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_bom"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_production_lead_time">
+            <field name="name">Production Lead Time Company Rule</field>
+            <field name="model">production.lead_time</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_production_lead_time">
+            <field name="domain" eval="[
+                ('product_current_company', '=', True),
+                ['OR',
+                    ('bom', '=', None),
+                    ('bom.companies', '=', None),
+                    ('bom.companies', '=', Eval('active_company', -1)),
+                    ],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_production_lead_time"/>
+        </record>
+    </data>
+    <data depends="production_routing">
+        <record model="ir.ui.view" id="routing_view_form">
+            <field name="model">production.routing</field>
+            <field name="inherit" ref="production_routing.routing_view_form"/>
+            <field name="name">routing_form</field>
+        </record>
+        <record model="ir.message" id="msg_routing_company_unique">
+            <field name="text">The company must be unique per routing.</field>
+        </record>
+        <record model="ir.rule.group" id="rule_group_routing">
+            <field name="name">Routing Company Rule</field>
+            <field name="model">production.routing</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_routing">
+            <field name="domain" eval="['OR',
+                ('companies', '=', None),
+                ('companies', '=', Eval('active_company', -1)),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_routing"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_product_bom_routing">
+            <field name="name">Product BOM Routing Company Rule</field>
+            <field name="model">product.product-production.bom</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_bom_routing">
+            <field name="domain" eval="['OR',
+                ('routing', '=', None),
+                ('routing.companies', '=', None),
+                ('routing.companies', '=', Eval('active_company', -1)),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_bom_routing"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_lead_time_routing">
+            <field name="name">Production Lead Time Routing Company Rule</field>
+            <field name="model">production.lead_time</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_lead_time_routing">
+            <field name="domain" eval="['OR',
+                ('routing', '=', None),
+                ('routing.companies', '=', None),
+                ('routing.companies', '=', Eval('active_company', -1)),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_lead_time_routing"/>
+        </record>
+    </data>
+</tryton>

@@ -1,5 +1,63 @@
 <?xml version="1.0"?>
 <tryton>
+    <data depends="sale">
+        <record model="ir.rule.group" id="rule_group_product_lead_time">
+            <field name="name">Product Lead Time Company Rule</field>
+            <field name="model">product.lead_time</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_lead_time">
+            <field name="domain" eval="['OR',
+                ('template', '=', None),
+                ('template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_lead_time"/>
+        </record>
+    </data>
+    <data depends="sale_forecast">
+        <record model="ir.rule.group" id="rule_group_forecast_day_product">
+            <field name="name">Forecast Day Product Company Rule</field>
+            <field name="model">sales.forecast.calendar.day.product</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_forecast_day_product">
+            <field name="domain" eval="[('product_template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_forecast_day_product"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_forecast_manual_line">
+            <field name="name">Manual Sales Forecast Company Rule</field>
+            <field name="model">sales.forecast.manual_line</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_forecast_manual_line">
+            <field name="domain" eval="[
+                ('company', 'in', [None, Eval('active_company', -1)]),
+                ('product_template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_forecast_manual_line"/>
+        </record>
+        <record model="ir.message" id="msg_manual_company_product_week_unique">
+            <field name="text">Only one manual forecast is allowed per product, week and company, including one without a company.</field>
+        </record>
+        <record model="ir.message" id="msg_manual_company_readonly">
+            <field name="text">The company of a saved manual forecast cannot be changed.</field>
+        </record>
+        <record model="ir.ui.view" id="forecast_manual_line_form">
+            <field name="model">sales.forecast.manual_line</field>
+            <field name="inherit" ref="sale_forecast.view_sale_forecast_manual_line_form"/>
+            <field name="name">forecast_manual_line_form</field>
+        </record>
+        <record model="ir.ui.view" id="forecast_manual_line_list">
+            <field name="model">sales.forecast.manual_line</field>
+            <field name="inherit" ref="sale_forecast.view_sale_forecast_manual_line_list"/>
+            <field name="name">forecast_manual_line_tree</field>
+        </record>
+        <record model="ir.ui.view" id="forecast_manual_line_tree">
+            <field name="model">sales.forecast.manual_line</field>
+            <field name="inherit" ref="sale_forecast.view_sale_forecast_manual_line_tree"/>
+            <field name="name">forecast_manual_line_tree</field>
+        </record>
+    </data>
     <data depends="sale_product_customer">
         <record model="ir.rule.group" id="rule_group_customer">
             <field name="name">sale.product_customer Company Rule</field>

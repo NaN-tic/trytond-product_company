@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="product_cost_plan">
+        <record model="ir.ui.view" id="cost_plan_view_form">
+            <field name="model">product.cost.plan</field>
+            <field name="inherit" ref="product_cost_plan.product_cost_plan_view_form"/>
+            <field name="name">cost_plan_form</field>
+        </record>
+        <record model="ir.message" id="msg_plan_company_unique">
+            <field name="text">The company must be unique per cost plan.</field>
+        </record>
+        <record model="ir.rule.group" id="rule_group_cost_plan">
+            <field name="name">Product Cost Plan Company Rule</field>
+            <field name="model">product.cost.plan</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_cost_plan">
+            <field name="domain" eval="['OR',
+                ('companies', '=', None),
+                ('companies', '=', Eval('active_company', -1)),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_cost_plan"/>
+        </record>
+    </data>
+</tryton>

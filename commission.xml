@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="commission">
+        <record model="ir.ui.view" id="commission_plan_view_form">
+            <field name="model">commission.plan</field>
+            <field name="inherit" ref="commission.plan_view_form"/>
+            <field name="name">commission_plan_form</field>
+        </record>
+        <record model="ir.message" id="msg_commission_plan_company_unique">
+            <field name="text">The company must be unique per commission plan.</field>
+        </record>
+        <record model="ir.rule.group" id="rule_group_commission_plan">
+            <field name="name">Commission Plan Company Rule</field>
+            <field name="model">commission.plan</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_commission_plan">
+            <field name="domain" eval="['OR',
+                ('companies', '=', None),
+                ('companies', '=', Eval('active_company', -1)),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_commission_plan"/>
+        </record>
+    </data>
+</tryton>

@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<tryton>
+    <data depends="stock">
+        <record model="ir.rule.group" id="rule_group_cost_price_revision">
+            <field name="name">Cost Price Revision Company Rule</field>
+            <field name="model">product.cost_price.revision</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_cost_price_revision">
+            <field name="domain" eval="[
+                ('company', '=', Eval('active_company', -1)),
+                ('template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_cost_price_revision"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_products_by_locations">
+            <field name="name">Products by Locations Company Rule</field>
+            <field name="model">stock.products_by_locations</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_products_by_locations">
+            <field name="domain" eval="[('product.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_products_by_locations"/>
+        </record>
+    </data>
+    <data depends="stock_lot">
+        <record model="ir.rule.group" id="rule_group_lot">
+            <field name="name">Stock Lot Company Rule</field>
+            <field name="model">stock.lot</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_lot">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_lot"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_lots_by_locations">
+            <field name="name">Lots by Locations Company Rule</field>
+            <field name="model">stock.lots_by_locations</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_lots_by_locations">
+            <field name="domain" eval="[('product.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_lots_by_locations"/>
+        </record>
+    </data>
+    <data depends="stock_product_location">
+        <record model="ir.rule.group" id="rule_group_product_location">
+            <field name="name">Stock Product Location Company Rule</field>
+            <field name="model">stock.product.location</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_location">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_location"/>
+        </record>
+    </data>
+    <data depends="stock_product_location_place">
+        <record model="ir.rule.group" id="rule_group_product_location_place">
+            <field name="name">Stock Product Location Place Company Rule</field>
+            <field name="model">stock.product.location.place</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_location_place">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_location_place"/>
+        </record>
+    </data>
+</tryton>

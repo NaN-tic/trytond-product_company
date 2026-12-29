@@ -33,5 +33,264 @@
             <field name="domain" eval="[('product.template.current_company', '=', True)]" pyson="1"/>
             <field name="rule_group" ref="rule_group_identifier"/>
         </record>
+        <record model="ir.rule.group" id="rule_group_list_price">
+            <field name="name">List Price Company Rule</field>
+            <field name="model">product.list_price</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_list_price">
+            <field name="domain" eval="[
+                ('company', '=', Eval('active_company', -1)),
+                ('template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_list_price"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_cost_price">
+            <field name="name">Cost Price Company Rule</field>
+            <field name="model">product.cost_price</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_cost_price">
+            <field name="domain" eval="[
+                ('company', '=', Eval('active_company', -1)),
+                ['OR',
+                    ('product', '=', None),
+                    ('product.template.current_company', '=', True),
+                    ],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_cost_price"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_cost_price_method">
+            <field name="name">Cost Price Method Company Rule</field>
+            <field name="model">product.cost_price_method</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_cost_price_method">
+            <field name="domain" eval="[
+                ['OR',
+                    ('company', '=', None),
+                    ('company', '=', Eval('active_company', -1)),
+                    ],
+                ['OR',
+                    ('template', '=', None),
+                    ('template.current_company', '=', True),
+                    ],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_cost_price_method"/>
+        </record>
+    </data>
+    <data depends="account_product_accounting">
+        <record model="ir.rule.group" id="rule_group_template_account">
+            <field name="name">Product Template Account Company Rule</field>
+            <field name="model">product.template.account</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_template_account">
+            <field name="domain" eval="[
+                ['OR',
+                    ('company', '=', None),
+                    ('company', '=', Eval('active_company', -1)),
+                    ],
+                ['OR',
+                    ('template', '=', None),
+                    ('template.current_company', '=', True),
+                    ],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_template_account"/>
+        </record>
+    </data>
+    <data depends="product_attribute_strict">
+        <record model="ir.rule.group" id="rule_group_product_attribute">
+            <field name="name">Product Attribute Value Company Rule</field>
+            <field name="model">product.product.attribute</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_attribute">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_attribute"/>
+        </record>
+    </data>
+    <data depends="product_cost_history">
+        <record model="ir.rule.group" id="rule_group_cost_history">
+            <field name="name">Product Cost History Company Rule</field>
+            <field name="model">product.product.cost_history</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_cost_history">
+            <field name="domain" eval="[('product.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_cost_history"/>
+        </record>
+    </data>
+    <data depends="product_esale">
+        <record model="ir.rule.group" id="rule_group_product_related">
+            <field name="name">Related Product Company Rule</field>
+            <field name="model">product.template-product.related</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_related">
+            <field name="domain" eval="[
+                ('template.current_company', '=', True),
+                ('related.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_related"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_product_upsell">
+            <field name="name">Upsell Product Company Rule</field>
+            <field name="model">product.template-product.upsell</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_upsell">
+            <field name="domain" eval="[
+                ('template.current_company', '=', True),
+                ('upsell.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_upsell"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_product_crosssell">
+            <field name="name">Cross-Sell Product Company Rule</field>
+            <field name="model">product.template-product.crosssell</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_product_crosssell">
+            <field name="domain" eval="[
+                ('template.current_company', '=', True),
+                ('crosssell.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_product_crosssell"/>
+        </record>
+    </data>
+    <data depends="product_fields_company">
+        <record model="ir.rule.group" id="rule_group_template_company_fields">
+            <field name="name">Product Template Company Fields Rule</field>
+            <field name="model">product.template.company_fields</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_template_company_fields">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_template_company_fields"/>
+        </record>
+    </data>
+    <data depends="product_image">
+        <record model="ir.rule.group" id="rule_group_image_cache">
+            <field name="name">Product Image Cache Company Rule</field>
+            <field name="model">product.image.cache</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_image_cache">
+            <field name="domain" eval="[('product_image.template.current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_image_cache"/>
+        </record>
+    </data>
+    <data depends="product_pack">
+        <record model="ir.rule.group" id="rule_group_pack">
+            <field name="name">Product Pack Company Rule</field>
+            <field name="model">product.pack</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_pack">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_pack"/>
+        </record>
+    </data>
+    <data depends="product_package">
+        <record model="ir.rule.group" id="rule_group_package">
+            <field name="name">Product Package Company Rule</field>
+            <field name="model">product.package</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_package">
+            <field name="domain" eval="[
+                ['OR', ('template', '=', None), ('template.current_company', '=', True)],
+                ['OR', ('product', '=', None), ('product.template.current_company', '=', True)],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_package"/>
+        </record>
+    </data>
+    <data depends="product_raw_variant">
+        <record model="ir.rule.group" id="rule_group_raw_product">
+            <field name="name">Raw Product Company Rule</field>
+            <field name="model">product.product-product.raw_product</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_raw_product">
+            <field name="domain" eval="[
+                ('product.template.current_company', '=', True),
+                ('raw_product.template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_raw_product"/>
+        </record>
+    </data>
+    <data depends="product_shop">
+        <record model="ir.rule.group" id="rule_group_template_sale_shop">
+            <field name="name">Product Template - Sale Shop Company Rule</field>
+            <field name="model">product.template-sale.shop</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_template_sale_shop">
+            <field name="domain" eval="[
+                ('template.current_company', '=', True),
+                ('shop.company', 'in', Eval('companies', [])),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_template_sale_shop"/>
+        </record>
+    </data>
+    <data depends="product_special_price">
+        <record model="ir.rule.group" id="rule_group_special_price">
+            <field name="name">Special Price Company Rule</field>
+            <field name="model">product.special_price</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_special_price">
+            <field name="domain" eval="[
+                ['OR',
+                    ('company', '=', None),
+                    ('company', '=', Eval('active_company', -1)),
+                    ],
+                ['OR',
+                    ('template', '=', None),
+                    ('template.current_company', '=', True),
+                    ],
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_special_price"/>
+        </record>
+    </data>
+    <data depends="product_warehouse_position">
+        <record model="ir.rule.group" id="rule_group_position">
+            <field name="name">Product Position Company Rule</field>
+            <field name="model">product.position</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_position">
+            <field name="domain" eval="[('product_current_company', '=', True)]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_position"/>
+        </record>
+    </data>
+    <data depends="sale_point">
+        <record model="ir.rule.group" id="rule_group_gross_price">
+            <field name="name">Gross Price Company Rule</field>
+            <field name="model">product.gross_price</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_gross_price">
+            <field name="domain" eval="[
+                ('company', '=', Eval('active_company', -1)),
+                ('template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_gross_price"/>
+        </record>
+    </data>
+    <data depends="sale_rental">
+        <record model="ir.rule.group" id="rule_group_rental_price">
+            <field name="name">Rental Price Company Rule</field>
+            <field name="model">product.rental.price</field>
+            <field name="global_p" eval="True"/>
+        </record>
+        <record model="ir.rule" id="rule_rental_price">
+            <field name="domain" eval="[
+                ('company', '=', Eval('active_company', -1)),
+                ('template.current_company', '=', True),
+                ]" pyson="1"/>
+            <field name="rule_group" ref="rule_group_rental_price"/>
+        </record>
     </data>
 </tryton>

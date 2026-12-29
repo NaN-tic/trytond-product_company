@@ -1,16 +1,249 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
 from sql import Null
+from sql.aggregate import Count
 from trytond.model import ModelSQL, fields
 from trytond.pool import Pool, PoolMeta
-from trytond.transaction import Transaction
-from trytond.pyson import Eval
+from trytond.transaction import Transaction, inactive_records
+from trytond.pyson import Eval, If
 from trytond.i18n import gettext
 from trytond.exceptions import UserError
 from trytond.model.exceptions import AccessError
 
 
-class Template(metaclass=PoolMeta):
+class CompaniesMixin:
+    """Default and save a record's own companies before its lines."""
+    __slots__ = ()
+
+    @staticmethod
+    def default_companies():
+        company = Transaction().context.get('company')
+        return [company] if company and company > 0 else []
+
+    @classmethod
+    def index_set_field(cls, name):
+        # Always save companies first so line domains use the new values.
+        if name == 'companies':
+            return -1
+        return super().index_set_field(name)
+
+
+class CompanyAvailabilityMixin:
+    """Check the actual assignments against all required companies."""
+    __slots__ = ()
+
+    available_for_companies = fields.Function(
+        fields.Boolean("Available for Companies"), 'get_company_availability',
+        searcher='search_available_for_companies')
+
+    @classmethod
+    @inactive_records
+    def get_company_availability(cls, records, name):
+        available = set(cls.search([
+                    ('id', 'in', [r.id for r in records]),
+                    (name, '=', True),
+                    ], order=[]))
+        return {r.id: r in available for r in records}
+
+    @classmethod
+    def search_available_for_companies(cls, name, clause):
+        companies = Transaction().context.get('required_companies') or []
+        return cls._company_availability_domain(set(companies), clause)
+
+    @classmethod
+    def _company_availability_domain(cls, companies, clause):
+        available = (clause[1] == '=') == bool(clause[2])
+        relation = cls.companies.get_relation().__table__()
+        origin = getattr(relation, cls.companies.origin)
+        # A shared parent can only use shared records (no company rows).
+        restricted = relation.select(origin)
+        if len(companies) == 1:
+            # Keep the frequent single-company lookup free of aggregation.
+            assigned = relation.select(origin,
+                where=relation.company.in_(list(companies)))
+            if available:
+                return ['OR', ('id', 'in', assigned),
+                    ('id', 'not in', restricted)]
+            return [('id', 'not in', assigned), ('id', 'in', restricted)]
+        if companies:
+            matching = Count(relation.company, distinct=True,
+                filter_=relation.company.in_(list(companies)))
+            restricted.group_by = [origin]
+            restricted.having = matching < len(companies)
+        return [('id', 'not in' if available else 'in', restricted)]
+
+
+class DocumentCompanyMixin:
+    """Revalidate line products when the document company changes."""
+    __slots__ = ()
+
+    @classmethod
+    def _get_company_lines_field(cls):
+        return cls.lines
+
+    @classmethod
+    def on_modification(cls, mode, records, field_names=None):
+        super().on_modification(mode, records, field_names=field_names)
+        if mode == 'write' and 'company' in field_names:
+            field = cls._get_company_lines_field()
+            Line = field.get_target()
+            lines = Line.search([
+                    (field.field, 'in', records),
+                    ('product', '!=', None),
+                    ])
+            if lines:
+                Line._validate(lines, Line._get_company_validation_fields())
+
+
+class DocumentLineCompanyMixin:
+    """Restrict products to the company of the document line."""
+    __slots__ = ()
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.product.context.setdefault('company', Eval('company', None))
+        cls.product.depends.add('company')
+        cls.product.domain.append(('template.current_company', '=', True))
+
+    @classmethod
+    def _get_company_validation_fields(cls):
+        return ['product']
+
+
+class ProductCompanyMixin:
+    """Company visibility through a record's product template."""
+    __slots__ = ()
+
+    product_current_company = fields.Function(
+        fields.Boolean("Product in Current Company"),
+        'get_product_current_company', searcher='search_product_current_company')
+
+    @classmethod
+    def _get_product_company_field(cls):
+        return cls._fields.get('template') or cls._fields['product']
+
+    def get_product_current_company(self, name):
+        product = getattr(self, self._get_product_company_field().name)
+        if isinstance(product, Pool().get('product.product')):
+            product = product.template
+        return bool(product and product.current_company)
+
+    @classmethod
+    def search_product_current_company(cls, name, clause):
+        field = cls._get_product_company_field()
+        if field.model_name == 'product.product':
+            return [(f'{field.name}.template.current_company', *clause[1:])]
+        return [(f'{field.name}.current_company', *clause[1:])]
+
+
+class ProductListPrice(metaclass=PoolMeta):
+    __name__ = 'product.list_price'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        # MultiValue can update just the amount on an existing price.
+        cls.template.depends.add('list_price')
+        cls.template.domain.append(('current_company', '=', True))
+        cls.product.domain.append(('template.current_company', '=', True))
+
+
+class ProductGrossPrice(metaclass=PoolMeta):
+    __name__ = 'product.gross_price'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.template.depends.add('gross_price')
+        cls.template.domain.append(('current_company', '=', True))
+        cls.product.domain.append(('template.current_company', '=', True))
+
+
+class ProductRentalPrice(metaclass=PoolMeta):
+    __name__ = 'product.rental.price'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.template.depends.add('price')
+        cls.template.domain.append(('current_company', '=', True))
+        cls.product.domain.append(('template.current_company', '=', True))
+
+
+class ProductCostPrice(metaclass=PoolMeta):
+    __name__ = 'product.cost_price'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.product.depends.add('cost_price')
+        cls.product.domain.append(('template.current_company', '=', True))
+
+
+class ProductCostPriceMethod(metaclass=PoolMeta):
+    __name__ = 'product.cost_price_method'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.template.depends.add('cost_price_method')
+        cls.template.domain.append(
+            If(Eval('company'), ('current_company', '=', True), ()))
+
+
+class ProductSpecialPrice(metaclass=PoolMeta):
+    __name__ = 'product.special_price'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.template.depends.add('special_price')
+        cls.template.domain.append(
+            If(Eval('company'), ('current_company', '=', True), ()))
+
+
+class TemplateAccount(metaclass=PoolMeta):
+    __name__ = 'product.template.account'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls.template.depends.update({'account_expense', 'account_revenue'})
+        cls.template.domain.append(
+            If(Eval('company'), ('current_company', '=', True), ()))
+
+
+class ProductProductAttribute(ProductCompanyMixin, metaclass=PoolMeta):
+    __name__ = 'product.product.attribute'
+
+
+class ESaleTemplate(metaclass=PoolMeta):
+    __name__ = 'product.template'
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        # Variant function fields read the template without access checks.
+        for field in (cls.esale_relateds, cls.esale_upsells,
+                cls.esale_crosssells):
+            field.filter = [
+                'AND', field.filter or [], ('current_company', '=', True)]
+
+
+class ProductCompanyFields(ProductCompanyMixin, metaclass=PoolMeta):
+    __name__ = 'product.template.company_fields'
+
+
+class ProductPack(ProductCompanyMixin, metaclass=PoolMeta):
+    __name__ = 'product.pack'
+
+
+class ProductPosition(ProductCompanyMixin, metaclass=PoolMeta):
+    __name__ = 'product.position'
+
+
+class Template(CompaniesMixin, CompanyAvailabilityMixin, metaclass=PoolMeta):
     __name__ = 'product.template'
     companies = fields.Function(fields.Many2Many('product.template-company',
         'template', 'company', 'Companies', domain=[
@@ -19,7 +252,28 @@ class Template(metaclass=PoolMeta):
         searcher='search_companies_field', setter='set_companies_field')
 
     current_company = fields.Function(fields.Boolean('Current Company'),
-        'get_current_company', searcher='search_current_company')
+        'get_company_availability', searcher='search_current_company')
+
+    @classmethod
+    @inactive_records
+    def search_available_for_companies(cls, name, clause):
+        required = Transaction().context.get('required_companies')
+        if not isinstance(required, dict) or 'template' not in required:
+            return super().search_available_for_companies(name, clause)
+
+        template = required['template']
+        product = required.get('product')
+        if product and product > 0:
+            template = Pool().get('product.product')(product).template.id
+        if template and template > 0:
+            # Include assignments hidden from the user editing the template.
+            TemplateCompany = cls.companies.get_relation()
+            companies = {link.company.id for link in TemplateCompany.search([
+                        ('template', '=', template),
+                        ], order=[])}
+        else:
+            companies = set(required.get('companies') or [])
+        return cls._company_availability_domain(companies, clause)
 
     @classmethod
     def default_companies(cls):
@@ -47,27 +301,6 @@ class Template(metaclass=PoolMeta):
             cursor.execute(*product_company.delete(
                 where=(product_company.template.in_(template_ids))
                 ))
-
-    def get_current_company(self, name):
-        pool = Pool()
-        User = pool.get('res.user')
-        Company = pool.get('company.company')
-
-        user = User(Transaction().user)
-        # If user is the 'root', use the context company, so the root has not
-        # companies set.
-        user_company = (user.company if user.id != 0
-            else Company(Transaction().context.get('company')))
-
-        # Return "True" if we have no companies set in template register
-        # or we have the same company as user
-        if not self.companies:
-            return True
-
-        for company in self.companies:
-            if company == user_company:
-                return True
-        return False
 
     @classmethod
     def get_companies(cls, templates, names):
@@ -104,44 +337,15 @@ class Template(metaclass=PoolMeta):
 
     @classmethod
     def search_current_company(cls, name, clause):
-        pool = Pool()
-        TemplateCompany = pool.get('product.template-company')
-        User = pool.get('res.user')
-        Company = pool.get('company.company')
-
-        product_company = TemplateCompany.__table__()
-
-        user = User(Transaction().user)
-        # If user is root, use the context company, so the root has not
-        # companies.
-        user_company = (user.company if user.id != 0
-            else Company(Transaction().context.get('company')))
-
-        if not user_company:
-            companies = Company.search([], limit=1)
-            # If there are no companies yet, then allow access
-            # to all templates
-            if not companies:
-                return []
-            return [('id', '=', -1)]
-
-        with_company = product_company.select(product_company.template,
-            where=product_company.company == user_company.id)
-
-        product_company2 = TemplateCompany.__table__()
-        without_company = product_company2.select(product_company2.template)
-
-        if (clause[1] == '=') == bool(clause[2]):
-            return ['OR',
-                ('id', 'in', with_company),
-                ('id', 'not in', without_company),
-                ]
-        else:
-            return [
-                ('id', 'not in', with_company),
-                ('id', 'in', without_company),
-                ]
-        return []
+        transaction = Transaction()
+        company = transaction.context.get('company')
+        if not company:
+            # Allow catalog setup before the first company is created.
+            Company = Pool().get('company.company')
+            return [('id', '=', -1)] if Company.search([], limit=1) else []
+        if transaction.user:
+            company = Pool().get('ir.rule')._active_company()
+        return cls._company_availability_domain({company}, clause)
 
     @classmethod
     def search_companies_field(cls, name, clause):
@@ -252,7 +456,8 @@ class Template(metaclass=PoolMeta):
     @classmethod
     def check_models_by_company(cls):
         return ('sale.line', 'purchase.line', 'account.invoice.line',
-            'stock.move')
+            'stock.move', 'stock.order_point', 'production', 'account.asset',
+            'project.expense', 'commission', 'product.price_list.line')
 
     @classmethod
     def check_remove_templates_by_company(cls, templates, companies):
@@ -268,6 +473,9 @@ class Template(metaclass=PoolMeta):
             company_field = {
                 'sale.line': 'sale.company',
                 'purchase.line': 'purchase.company',
+                'project.expense': 'work.company',
+                'commission': 'agent.company',
+                'product.price_list.line': 'price_list.company',
                 }.get(model, 'company')
             with Transaction().set_context(_check_access=False):
                 if MModel.search([

@@ -10,4 +10,9 @@ this repository contains the full copyright notices and license terms. -->
             <field name="text">Can not remove companies which are associated with "%(model)s".</field>
         </record>
     </data>
+    <data depends="intercompany_create_sales_from_purchase">
+        <record model="ir.message" id="msg_intercompany_product">
+            <field name="text">Cannot create the intercompany sale for purchase "%(purchase)s" because product "%(product)s" is not available in company "%(company)s".</field>
+        </record>
+    </data>
 </tryton>
