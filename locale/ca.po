@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr "Content-Type: text/plain; charset=utf-8\n"
 
@@ -33,9 +34,74 @@ msgctxt "model:ir.message,text:msg_can_not_remove_model_companies"
 msgid "Can not remove companies which are associated with \"%(model)s\"."
 msgstr "No pots eliminar les empreses que estan associades amb \"%(model)s\"."
 
+msgctxt "field:product.configuration-company,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:product.configuration-company,configuration:"
+msgid "Configuration"
+msgstr "Configuració"
+
+msgctxt "field:product.template-company,company:"
+msgid "Company"
+msgstr "Empresa"
+
+msgctxt "field:product.template-company,template:"
+msgid "Template"
+msgstr "Plantilla"
+
+msgctxt "help:product.configuration,default_companies:"
+msgid "Default companies when create a product"
+msgstr "Empreses predeterminades en crear un producte"
+
+msgctxt "model:ir.rule.group,name:rule_group_carrier"
+msgid "carrier Company Rule"
+msgstr "Regla de transportistes per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_carrier_selection"
+msgid "carrier.selection Company Rule"
+msgstr "Regla de selecció de transportistes per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_customer"
+msgid "sale.product_customer Company Rule"
+msgstr "Regla de clients de productes per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_identifier"
+msgid "product.identifier Company Rule"
+msgstr "Regla d'identificadors de producte per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_product"
+msgid "product.product Company Rule"
+msgstr "Regla de productes per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_supplier"
+msgid "purchase.product_supplier Company Rule"
+msgstr "Regla de proveïdors de productes per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_supplier_price"
+msgid "purchase.product_supplier.price Company Rule"
+msgstr "Regla de preus de proveïdor per empresa"
+
+msgctxt "model:ir.rule.group,name:rule_group_template"
+msgid "product.template Company Rule"
+msgstr "Regla de plantilles de producte per empresa"
+
+msgctxt "model:product.configuration-company,string:"
+msgid "Product Configuration - Company"
+msgstr "Configuració de producte - Empresa"
+
+msgctxt "model:product.template-company,string:"
+msgid "Product Template - Company"
+msgstr "Plantilla de producte - Empresa"
+
 msgctxt "model:ir.message,text:msg_intercompany_product"
-msgid "Cannot create the intercompany sale for purchase \"%(purchase)s\" because product \"%(product)s\" is not available in company \"%(company)s\"."
-msgstr "No es pot crear la venda entre empreses per a la compra \"%(purchase)s\" perquè el producte \"%(product)s\" no està disponible a l'empresa \"%(company)s\"."
+msgid ""
+"Cannot create the intercompany sale for purchase \"%(purchase)s\" because "
+"product \"%(product)s\" is not available in company \"%(company)s\"."
+msgstr ""
+"No es pot crear la venda entre empreses per a la compra \"%(purchase)s\" "
+"perquè el producte \"%(product)s\" no està disponible a l'empresa "
+"\"%(company)s\"."
 
 msgctxt "field:production.bom,companies:"
 msgid "Companies"
@@ -47,7 +113,9 @@ msgstr "Empreses"
 
 msgctxt "help:production.bom,companies:"
 msgid "Leave empty to share this BOM with all companies."
-msgstr "Deixeu el camp buit per compartir la llista de materials amb totes les empreses."
+msgstr ""
+"Deixeu el camp buit per compartir la llista de materials amb totes les "
+"empreses."
 
 msgctxt "field:production.bom,available_for_companies:"
 msgid "Available for Companies"
@@ -115,7 +183,8 @@ msgstr "Empreses"
 
 msgctxt "help:product.cost.plan,companies:"
 msgid "Leave empty to share this cost plan with all companies."
-msgstr "Deixeu el camp buit per compartir el pla de costos amb totes les empreses."
+msgstr ""
+"Deixeu el camp buit per compartir el pla de costos amb totes les empreses."
 
 msgctxt "field:product.cost.plan.product_line,root_plan:"
 msgid "Cost Plan"
@@ -159,7 +228,9 @@ msgstr "Línies"
 
 msgctxt "help:commission.plan,companies:"
 msgid "Leave empty to share this commission plan with all companies."
-msgstr "Deixeu el camp buit per compartir el pla de comissions amb totes les empreses."
+msgstr ""
+"Deixeu el camp buit per compartir el pla de comissions amb totes les "
+"empreses."
 
 msgctxt "model:commission.plan-company.company,name:"
 msgid "Commission Plan - Company"
@@ -182,12 +253,20 @@ msgid "Company"
 msgstr "Empresa"
 
 msgctxt "help:sales.forecast.manual_line,company:"
-msgid "Leave empty to use this quantity in companies without a forecast for this product and week."
-msgstr "Deixeu el camp buit per utilitzar aquesta quantitat a les empreses sense previsió pròpia per a aquest producte i setmana."
+msgid ""
+"Leave empty to use this quantity in companies without a forecast for this "
+"product and week."
+msgstr ""
+"Deixeu el camp buit per utilitzar aquesta quantitat a les empreses sense "
+"previsió pròpia per a aquest producte i setmana."
 
 msgctxt "model:ir.message,text:msg_manual_company_product_week_unique"
-msgid "Only one manual forecast is allowed per product, week and company, including one without a company."
-msgstr "Per a cada producte i setmana només s'admet una previsió manual per empresa i una sense empresa."
+msgid ""
+"Only one manual forecast is allowed per product, week and company, including"
+" one without a company."
+msgstr ""
+"Per a cada producte i setmana només s'admet una previsió manual per empresa "
+"i una sense empresa."
 
 msgctxt "model:ir.message,text:msg_manual_company_readonly"
 msgid "The company of a saved manual forecast cannot be changed."
