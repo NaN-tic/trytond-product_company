@@ -47,6 +47,7 @@ def register():
         module="product_company", type_="model", depends=['commission'])
     Pool.register(
         contract.Service,
+        contract.ContractLine,
         module="product_company", type_="model", depends=['contract'])
     Pool.register(
         product.ProductProductAttribute,
